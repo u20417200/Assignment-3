@@ -1,0 +1,268 @@
+﻿@{
+    ViewBag.Title = "Home";
+    var staffs = ViewBag.Staffs as List<Assignment_3.Models.staffs>;
+    var customers = ViewBag.Customers as List<Assignment_3.Models.customers>;
+    var products = ViewBag.Products as List<Assignment_3.Models.products>;
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-center mb-4 fw-bold text-primary">BikeStores Management Dashboard</h2>
+
+    <!-- filter -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="text-primary fw-semibold mb-3">Filter Products</h5>
+            @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { id = "filterForm" }))
+            {
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        @Html.Label("Brand", new { @class = "form-label fw-semibold" })
+                        @Html.DropDownList("brandId", (SelectList)ViewBag.Brands, "All Brands",
+                            new { @class = "form-select", onchange = "document.getElementById('filterForm').submit();" })
+                    </div>
+                    <div class="col-md-4">
+                        @Html.Label("Category", new { @class = "form-label fw-semibold" })
+                        @Html.DropDownList("categoryId", (SelectList)ViewBag.Categories, "All Categories",
+                            new { @class = "form-select" })
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">Apply Filter</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- products -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+            <h5 class="mb-0">Products</h5>
+            <a href="@Url.Action("Create", "Products")" class="btn btn-sm btn-light text-primary fw-bold">Add</a>
+        </div>
+        <div class="card-body p-2">
+            <div class="table-responsive" style="max-height:350px;">
+                <table class="table table-striped table-bordered table-sm mb-0 text-center align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in products)
+                        {
+                            string imageFileName = p.brands.brand_name.Replace(" ", "_") + ".jpeg";
+                            string imagePath = Url.Content("~/Content/Images/Bikes/" + imageFileName);
+                            <tr>
+                                <td>
+                                    <img src="@imagePath" alt="@p.brands.brand_name" class="img-thumbnail"
+                                         style="width:80px; height:60px; object-fit:cover;" />
+                                </td>
+                                <td>@p.product_name</td>
+                                <td>@p.brands.brand_name</td>
+                                <td>@p.categories.category_name</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- pages for products -->
+            <div class="text-center mt-2 pagination-clean">
+                @{
+                    int prodTotalPages = ViewBag.ProductPages;
+                    int prodCurrentPage = ViewBag.ProductPage;
+                    int prodStartPage = Math.Max(1, prodCurrentPage - 2);
+                    int prodEndPage = Math.Min(prodTotalPages, prodCurrentPage + 2);
+                }
+
+                @if (prodCurrentPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = ViewBag.CustomerPage, productPage = prodCurrentPage - 1 })" class="badge bg-secondary">&lt;</a>
+                }
+
+                @if (prodStartPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = ViewBag.CustomerPage, productPage = 1 })" class="badge bg-secondary">1</a>
+                    <span>...</span>
+                }
+
+                @for (int i = prodStartPage; i <= prodEndPage; i++)
+                {
+                    if (i == prodCurrentPage)
+                    {
+                        <span class="badge bg-primary">@i</span>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = ViewBag.CustomerPage, productPage = i })" class="badge bg-secondary">@i</a>
+                    }
+                }
+
+                @if (prodEndPage < prodTotalPages)
+                {
+                    <span>...</span>
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = ViewBag.CustomerPage, productPage = prodTotalPages })" class="badge bg-secondary">@prodTotalPages</a>
+                }
+
+                @if (prodCurrentPage < prodTotalPages)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = ViewBag.CustomerPage, productPage = prodCurrentPage + 1 })" class="badge bg-secondary">&gt;</a>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+    
+    <!-- staff -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+            <h5 class="mb-0">Staffs</h5>
+            <a href="@Url.Action("Create", "Staffs")" class="btn btn-sm btn-light text-primary fw-bold">Create</a>
+        </div>
+        <div class="card-body p-2">
+            <div class="table-responsive" style="max-height:350px;">
+                <table class="table table-striped table-bordered table-sm mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in staffs)
+                        {
+                            <tr>
+                                <td>@s.staff_id</td>
+                                <td>@s.first_name @s.last_name</td>
+                                <td>@s.email</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- pages for staff -->
+            <div class="text-center mt-2 pagination-clean">
+                @{
+                    int staffTotalPages = ViewBag.StaffPages;
+                    int staffCurrentPage = ViewBag.StaffPage;
+                    int staffStartPage = Math.Max(1, staffCurrentPage - 2);
+                    int staffEndPage = Math.Min(staffTotalPages, staffCurrentPage + 2);
+                }
+
+                @if (staffCurrentPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = staffCurrentPage - 1, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })" class="badge bg-secondary">&lt;</a>
+                }
+
+                @if (staffStartPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = 1, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })" class="badge bg-secondary">1</a>
+                    <span>...</span>
+                }
+
+                @for (int i = staffStartPage; i <= staffEndPage; i++)
+                {
+                    if (i == staffCurrentPage)
+                    {
+                        <span class="badge bg-primary">@i</span>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Index", new { staffPage = i, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })" class="badge bg-secondary">@i</a>
+                    }
+                }
+
+                @if (staffEndPage < staffTotalPages)
+                {
+                    <span>...</span>
+                    <a href="@Url.Action("Index", new { staffPage = staffTotalPages, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })" class="badge bg-secondary">@staffTotalPages</a>
+                }
+
+                @if (staffCurrentPage < staffTotalPages)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = staffCurrentPage + 1, customerPage = ViewBag.CustomerPage, productPage = ViewBag.ProductPage })" class="badge bg-secondary">&gt;</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- customer -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+            <h5 class="mb-0">Customers</h5>
+            <a href="@Url.Action("Create", "Customers")" class="btn btn-sm btn-light text-primary fw-bold">Create</a>
+        </div>
+        <div class="card-body p-2">
+            <div class="table-responsive" style="max-height:350px;">
+                <table class="table table-striped table-bordered table-sm mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in customers)
+                        {
+                            <tr>
+                                <td>@c.customer_id</td>
+                                <td>@c.first_name @c.last_name</td>
+                                <td>@c.email</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- pages for customer -->
+            <div class="text-center mt-2 pagination-clean">
+                @{
+                    int custTotalPages = ViewBag.CustomerPages;
+                    int custCurrentPage = ViewBag.CustomerPage;
+                    int custStartPage = Math.Max(1, custCurrentPage - 2);
+                    int custEndPage = Math.Min(custTotalPages, custCurrentPage + 2);
+                }
+
+                @if (custCurrentPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = custCurrentPage - 1, productPage = ViewBag.ProductPage })" class="badge bg-secondary">&lt;</a>
+                }
+
+                @if (custStartPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = 1, productPage = ViewBag.ProductPage })" class="badge bg-secondary">1</a>
+                    <span>...</span>
+                }
+
+                @for (int i = custStartPage; i <= custEndPage; i++)
+                {
+                    if (i == custCurrentPage)
+                    {
+                        <span class="badge bg-primary">@i</span>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = i, productPage = ViewBag.ProductPage })" class="badge bg-secondary">@i</a>
+                    }
+                }
+
+                @if (custEndPage < custTotalPages)
+                {
+                    <span>...</span>
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = custTotalPages, productPage = ViewBag.ProductPage })" class="badge bg-secondary">@custTotalPages</a>
+                }
+
+                @if (custCurrentPage < custTotalPages)
+                {
+                    <a href="@Url.Action("Index", new { staffPage = ViewBag.StaffPage, customerPage = custCurrentPage + 1, productPage = ViewBag.ProductPage })" class="badge bg-secondary">&gt;</a>
+                }
+            </div>
+        </div>
+    </div>
